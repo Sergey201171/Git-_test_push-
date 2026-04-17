@@ -1,4 +1,5 @@
 from models.exceptions import ValidationError
+from models.exceptions import BusinessLogicError
 
 class Product:
     def __init__(self, name, price, quantity, user=None):
@@ -17,6 +18,28 @@ class Product:
     def get_total_price(self):
         """Возвращает общую стоимость товара"""
         return self.price * self.quantity
+    
+    def check_stock(self, quantity):
+        """Проверка количества товара на складе"""
+        if quantity > self.quantity:
+            raise BusinessLogicError(
+                f"Недостаточно товара на складе: нужно {quantity}, на складе {self.quantity}"
+            )
+        return True
+    
+    def update_stock(self, quantity):
+        """Обновление количества товара на складе (списание)"""
+        if quantity < 0:
+            raise BusinessLogicError("Количество для списания не может быть отрицательным")
+        
+        if quantity > self.quantity:
+            raise BusinessLogicError(
+                f"Невозможно списать {quantity} ед. товара '{self.name}': "
+                f"на складе только {self.quantity} ед."
+            )
+        
+        self.quantity -= quantity
+        return self.quantity
     
     def __str__(self):
         """Возвращает пользовательскую строку"""
